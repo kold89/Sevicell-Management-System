@@ -168,6 +168,7 @@ namespace WpfApp1.Views.Inventory
                     _product.BrandId = (int)CboBrand.SelectedValue;
                     _product.CategoryId = (int)CboCategory.SelectedValue;
                     _product.ProductDescription = txtDescription.Text;
+                    _product.IsSerialized = ckIsSerizable.IsChecked == true ? true : false;
                     _product.Status = true;
 
                     var update = await services.UpdateProductAsync(_product);

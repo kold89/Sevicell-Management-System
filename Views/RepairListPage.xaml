@@ -1,291 +1,178 @@
-﻿<Page x:Class="WpfApp1.Views.RepairListPage"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:WpfApp1.Views"
-      xmlns:fa5="http://schemas.fontawesome.com/icons/"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
-      Title="Reparaciones">
+﻿<Page
+    x:Class="WpfApp1.Views.RepairListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fa5="http://schemas.fontawesome.com/icons/"
+    mc:Ignorable="d"
+    d:DesignHeight="720" d:DesignWidth="1200"
+    Title="Reparaciones">
 
     <Page.Resources>
-        <Style x:Key="ActionButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+        <Style x:Key="RoundButton" TargetType="Button">
+            <Setter Property="Background" Value="#F0F2F4"/>
+            <Setter Property="Foreground" Value="#222222"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#222222"/>
+                                <Setter TargetName="Box" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Botón de avance: texto y color según el estado -->
+        <Style x:Key="NextButton" TargetType="Button" BasedOn="{StaticResource RoundButton}">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.6"/>
-                </Trigger>
+                <DataTrigger Binding="{Binding StatusId}" Value="1">
+                    <Setter Property="Content" Value="Reparado"/>
+                    <Setter Property="Background" Value="#1565C0"/>
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusId}" Value="2">
+                    <Setter Property="Content" Value="Entregar"/>
+                    <Setter Property="Background" Value="#A84F00"/>
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
     </Page.Resources>
 
-    <Grid Margin="25">
+    <Grid x:Name="RootGrid" Margin="30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Fila 0: Encabezado -->
             <RowDefinition Height="Auto"/>
-            <!-- Fila 1: Barra de Herramientas -->
             <RowDefinition Height="*"/>
-            <!-- Fila 2: Espacio de Trabajo Principal -->
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- RECURSOS LOCALES: Estilos reutilizables para los contadores (Badges) -->
-        <Grid.Resources>
-            <Style TargetType="Border" x:Key="BadgeCounterStyle">
-                <Setter Property="CornerRadius" Value="10"/>
-                <Setter Property="Padding" Value="6,2"/>
-                <Setter Property="Margin" Value="8,0,0,0"/>
-                <Setter Property="VerticalAlignment" Value="Center"/>
-            </Style>
-            <Style TargetType="TextBlock" x:Key="BadgeCounterTextStyle">
-                <Setter Property="FontSize" Value="11"/>
-                <Setter Property="FontWeight" Value="Bold"/>
-            </Style>
-        </Grid.Resources>
-
-        <!-- ROW 0: ENCABEZADO PRINCIPAL -->
         <DockPanel Grid.Row="0" Margin="0,0,0,20">
-            <Button x:Name="BtnGoBack" Click="BtnGoBack_Click" DockPanel.Dock="Left" 
-                Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
-                <fa5:SvgAwesome Icon="Solid_ArrowLeft" Height="18" Foreground="#2196F3"/>
+            <Button x:Name="BtnGoBack" Click="BtnGoBack_Click" DockPanel.Dock="Left"
+                    Style="{StaticResource btnGoBackStyle}" Cursor="Hand">
+                <fa5:SvgAwesome Icon="Solid_ArrowLeft" Height="18"/>
             </Button>
-
-            <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="Módulo de Reparaciones" FontSize="24" FontWeight="Bold" Foreground="#2C3E50"/>
-                <TextBlock Text="Visualice, controle y gestione el flujo de los dispositivos en soporte técnico" Foreground="#7F8C8D" FontSize="13" Margin="0,2,0,0"/>
+            <StackPanel Margin="15,0,0,0">
+                <TextBlock Text="Reparaciones" FontSize="22" FontWeight="Bold" Foreground="#222"/>
+                <TextBlock Text="Ingreso, reparación y entrega de equipos." Foreground="#5F6670" FontSize="13"/>
             </StackPanel>
         </DockPanel>
 
-        <!-- ROW 1: BARRA DE BÚSQUEDA Y BOTÓN DE ACCIÓN ACCESIBLE -->
-        <Grid Grid.Row="1" Margin="0,0,0,20">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="450"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <DockPanel Grid.Row="1" Margin="0,0,0,15" LastChildFill="False">
+            <TextBox x:Name="txtBuscar" Width="360" Style="{StaticResource SearchTextBoxStyle}"
+                     ToolTip="Folio, cliente, equipo o IMEI" TextChanged="txtBuscar_TextChanged"/>
+            <ComboBox x:Name="cmbEstado" Width="180" Height="34" Margin="12,0,0,0"
+                      VerticalContentAlignment="Center"
+                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                      SelectionChanged="cmbEstado_SelectionChanged"/>
+            <Button x:Name="BtnNuevoIngreso" DockPanel.Dock="Right" Click="BtnNuevoIngreso_Click"
+                    Style="{StaticResource RoundButton}" Background="#1565C0" Foreground="White"
+                    FontWeight="Bold" Content="+  Nuevo ingreso"/>
+        </DockPanel>
 
-            <!-- Buscador Estilizado -->
-            <Border Grid.Column="0" Background="White" CornerRadius="6" BorderBrush="#BDC3C7" BorderThickness="1" Padding="12,8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <fa5:SvgAwesome Icon="Solid_Search" Height="14" Foreground="#95A5A6" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                    <TextBox x:Name="txtBuscar" Grid.Column="1" BorderThickness="0" VerticalContentAlignment="Center"
-                         FontSize="14" Foreground="#34495E" Background="Transparent"
-                         Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Escriba el nombre del cliente, IMEI o No. de Ticket para filtrar."/>
-                </Grid>
-            </Border>
+        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="4">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Color="#000000" Opacity="0.04" ShadowDepth="2"/>
+            </Border.Effect>
+            <Grid>
+                <DataGrid x:Name="dgOrders" Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="#F8FAFC"
+                    BorderThickness="0" Foreground="#1E293B" GridLinesVisibility="Horizontal"
+                    HorizontalGridLinesBrush="#E2E8F0" HeadersVisibility="Column"
+                    AutoGenerateColumns="False" CanUserAddRows="False" RowHeight="42"
+                    IsReadOnly="True">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="#64748B"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="12,12"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="FOLIO" Binding="{Binding Id}" Width="Auto"/>
+                        <DataGridTextColumn Header="CLIENTE" Binding="{Binding CustomerName}" Width="1.2*"/>
+                        <DataGridTextColumn Header="EQUIPO" Binding="{Binding DeviceName}" Width="1.2*"/>
+                        <DataGridTextColumn Header="IMEI" Binding="{Binding Imei}" Width="Auto"/>
+                        <DataGridTextColumn Header="PROBLEMA" Binding="{Binding Problem}" Width="1.6*"/>
 
-            <!-- Botón de Registro Principal (Header) -->
-            <Button x:Name="BtnAddRepair" Grid.Column="2" Click="BtnAddRepair_Click"
-                Background="#2196F3" BorderThickness="0" Cursor="Hand" Padding="20,10">
-                <Button.Resources>
-                    <Style TargetType="Border">
-                        <Setter Property="CornerRadius" Value="6"/>
-                    </Style>
-                </Button.Resources>
-                <StackPanel Orientation="Horizontal">
-                    <fa5:SvgAwesome Icon="Solid_Plus" Height="12" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="NUEVA REPARACIÓN" Foreground="White" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-        </Grid>
+                        <DataGridTemplateColumn Header="ESTADO" Width="Auto" SortMemberPath="StatusId">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="12" Padding="10,4" Margin="6,0"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#ECEEF1"/>
+                                                <Setter Property="TextElement.Foreground" Value="#424850"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding StatusId}" Value="1">
+                                                        <Setter Property="Background" Value="#88888f"/>
+                                                        <Setter Property="TextElement.Foreground" Value="#FFFFFF"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding StatusId}" Value="2">
+                                                        <Setter Property="Background" Value="#caf0f8"/>
+                                                        <Setter Property="TextElement.Foreground" Value="#0D47A1"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding StatusId}" Value="3">
+                                                        <Setter Property="Background" Value="#E3F4E5"/>
+                                                        <Setter Property="TextElement.Foreground" Value="#1B5E20"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding StatusName}" FontWeight="SemiBold"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
 
-        <!-- ROW 2: CONTROL DE PESTAÑAS (FILTROS) Y DATAGRID COMPARTIDO -->
-        <Grid Grid.Row="2">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <!-- Fila interna 0: Pestañas de Estados -->
-                <RowDefinition Height="*"/>
-                <!-- Fila interna 1: Tabla Única de Datos -->
-            </Grid.RowDefinitions>
+                        <DataGridTextColumn Header="Ingreso" Width="Auto"
+                                            Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy}"/>
 
-            <!-- 1. El TabControl funciona exclusivamente como una barra de filtros superiores -->
-            <TabControl Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="#BDC3C7" Background="Transparent"
-                    SelectedValuePath="Tag" SelectedValue="{Binding EstadoSeleccionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                <TabControl.Resources>
-                    <Style TargetType="TabItem">
-                        <Setter Property="Padding" Value="16,10"/>
-                        <Setter Property="FontSize" Value="13"/>
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                    </Style>
-                </TabControl.Resources>
+                        <DataGridTemplateColumn Header="Acciones" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Ver" Click="BtnSee_Click"
+                                                Style="{StaticResource RoundButton}"/>
+                                        <Button Click="BtnNext_Click" Style="{StaticResource NextButton}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
 
-                <!-- PESTAÑA: PENDIENTES -->
-                <TabItem Tag="PENDIENTE">
-                    <TabItem.Header>
-                        <StackPanel Orientation="Horizontal">
-                            <fa5:SvgAwesome Icon="Solid_Clock" Height="13" Foreground="#7F8C8D" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Pendientes" VerticalAlignment="Center"/>
-                            <Border Style="{StaticResource BadgeCounterStyle}" Background="#EAEDED">
-                                <TextBlock Text="{Binding CantidadPendientes}" Style="{StaticResource BadgeCounterTextStyle}" Foreground="#7F8C8D"/>
-                            </Border>
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
+                <TextBlock x:Name="txtEmpty" Visibility="Collapsed" Foreground="#5F6670"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Text="No se encontraron reparaciones. Prueba otra búsqueda o estado."/>
+            </Grid>
+        </Border>
 
-                <!-- PESTAÑA: DIAGNÓSTICO -->
-                <TabItem Tag="DIAGNÓSTICO">
-                    <TabItem.Header>
-                        <StackPanel Orientation="Horizontal">
-                            <fa5:SvgAwesome Icon="Solid_Stethoscope" Height="13" Foreground="#8E44AD" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Diagnóstico" VerticalAlignment="Center"/>
-                            <Border Style="{StaticResource BadgeCounterStyle}" Background="#EBDEF0">
-                                <TextBlock Text="{Binding CantidadDiagnostico}" Style="{StaticResource BadgeCounterTextStyle}" Foreground="#8E44AD"/>
-                            </Border>
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-
-                <!-- PESTAÑA: EN REPARACIÓN -->
-                <TabItem Tag="EN REPARACIÓN">
-                    <TabItem.Header>
-                        <StackPanel Orientation="Horizontal">
-                            <fa5:SvgAwesome Icon="Solid_Wrench" Height="13" Foreground="#E67E22" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="En Taller" VerticalAlignment="Center"/>
-                            <Border Style="{StaticResource BadgeCounterStyle}" Background="#FDEBD0">
-                                <TextBlock Text="{Binding CantidadEnReparacion}" Style="{StaticResource BadgeCounterTextStyle}" Foreground="#E67E22"/>
-                            </Border>
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-
-                <!-- PESTAÑA: LISTO PARA ENTREGA -->
-                <TabItem Tag="LISTO PARA ENTREGA">
-                    <TabItem.Header>
-                        <StackPanel Orientation="Horizontal">
-                            <fa5:SvgAwesome Icon="Solid_CheckCircle" Height="13" Foreground="#117A65" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Listos" VerticalAlignment="Center"/>
-                            <Border Style="{StaticResource BadgeCounterStyle}" Background="#E8F8F5">
-                                <TextBlock Text="{Binding CantidadListos}" Style="{StaticResource BadgeCounterTextStyle}" Foreground="#117A65"/>
-                            </Border>
-                        </StackPanel>
-                    </TabItem.Header>
-                </TabItem>
-            </TabControl>
-
-            <!-- 2. DATAGRID COMPARTIDO (Muestra las filas filtradas dinámicamente) -->
-            <DataGrid Grid.Row="1" x:Name="dgReparaciones" AutoGenerateColumns="False" IsReadOnly="True" 
-                  Background="White" BorderThickness="0" RowHeight="38" FontSize="13" Foreground="#2C3E50"
-                  RowHeaderWidth="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F2F4F4"
-                  Margin="0,15,0,0" ItemsSource="{Binding ReparacionesFiltradas}">
-
-                <!-- Estilo para los encabezados de las columnas -->
-                <DataGrid.ColumnHeaderStyle>
-                    <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="#F8F9F9"/>
-                        <Setter Property="Foreground" Value="#34495E"/>
-                        <Setter Property="FontWeight" Value="Bold"/>
-                        <Setter Property="Padding" Value="10,8"/>
-                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                        <Setter Property="BorderBrush" Value="#BDC3C7"/>
-                    </Style>
-                </DataGrid.ColumnHeaderStyle>
-
-                <DataGrid.Columns>
-                    <!-- Folio / Ticket -->
-                    <DataGridTextColumn Header="Ticket #" Binding="{Binding Id}" Width="80">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="VerticalAlignment" Value="Center"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-
-                    <!-- Fecha de Ingreso -->
-                    <DataGridTextColumn Header="Fecha Ingreso" Binding="{Binding FechaIngreso, StringFormat=\{0:dd/MM/yyyy\}}" Width="120">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                <Setter Property="VerticalAlignment" Value="Center"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-
-                    <!-- Datos Operativos (Mapeados de tu BD) -->
-                    <DataGridTextColumn Header="Cliente" Binding="{Binding NombreCliente}" Width="*"/>
-                    <DataGridTextColumn Header="Modelo" Binding="{Binding Modelo}" Width="150"/>
-
-                    <!-- IMEI con Tipografía de Datos -->
-                    <DataGridTextColumn Header="IMEI" Binding="{Binding IMEI}" Width="140">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="FontFamily" Value="Consolas"/>
-                                <Setter Property="VerticalAlignment" Value="Center"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-
-                    <!-- COLUMNA REFINADA: Badges de Estado con Colores UX Basados en Triggers -->
-                    <DataGridTemplateColumn Header="Estado" Width="140">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <Border x:Name="StatusBadge" CornerRadius="12" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock x:Name="StatusText" Text="{Binding EstadoNombre}" FontWeight="Bold" FontSize="11"/>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding EstadoNombre}" Value="PENDIENTE">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#F2F4F4"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#7F8C8D"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding EstadoNombre}" Value="DIAGNÓSTICO">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#E8DAEF"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#8E44AD"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding EstadoNombre}" Value="EN REPARACIÓN">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#FDEBD0"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#E67E22"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding EstadoNombre}" Value="LISTO PARA ENTREGA">
-                                        <Setter TargetName="StatusBadge" Property="Background" Value="#E8F8F5"/>
-                                        <Setter TargetName="StatusText" Property="Foreground" Value="#117A65"/>
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-
-                    <!-- Técnico Responsable -->
-                    <DataGridTextColumn Header="Técnico" Binding="{Binding NombreTecnico}" Width="130"/>
-
-                    <!-- Costo Total Moneda -->
-                    <DataGridTextColumn Header="Total ($)" Binding="{Binding Total, StringFormat=\{0:N2\}}" Width="100">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="HorizontalAlignment" Value="Right"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                <Setter Property="Margin" Value="0,0,8,0"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-
-                    <!-- Botones Laterales de Acción -->
-                    <DataGridTemplateColumn Header="Acciones" Width="100">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Button x:Name="BtnEdit"  Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="5,0">
-                                        <fa5:SvgAwesome Icon="Solid_Edit" Height="14" Foreground="#F39C12"/>
-                                    </Button>
-                                    <Button x:Name="BtnDelete"  Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="5,0">
-                                        <fa5:SvgAwesome Icon="Solid_Trash" Height="14" Foreground="#E74C3C"/>
-                                    </Button>
-                                </StackPanel>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Grid>
+        <Border x:Name="toast" Grid.Row="3" Visibility="Collapsed" Background="#1B5E20"
+                CornerRadius="8" Padding="18,12" Margin="0,12,0,0" HorizontalAlignment="Right">
+            <TextBlock x:Name="txtToast" Foreground="White"/>
+        </Border>
     </Grid>
 </Page>

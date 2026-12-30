@@ -66,6 +66,8 @@ public partial class SevicellDbContext : DbContext
 
     public virtual DbSet<RepairDetail> RepairDetails { get; set; }
 
+    public virtual DbSet<RepairDraft> RepairDrafts { get; set; }
+
     public virtual DbSet<RepairOrder> RepairOrders { get; set; }
 
     public virtual DbSet<RepairPhoto> RepairPhotos { get; set; }
@@ -93,11 +95,14 @@ public partial class SevicellDbContext : DbContext
         if (!optionsBuilder.IsConfigured)
             optionsBuilder.UseSqlServer(DbSettings.ConnectionString);
     }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.UseCollation("Latin1_General_CI_AS");
+
         modelBuilder.Entity<AuditTable>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__AuditTab__3214EC07BD572F0A");
+            entity.HasKey(e => e.Id).HasName("PK__AuditTab__3214EC075430F386");
 
             entity.ToTable("AuditTable");
 
@@ -123,7 +128,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Brand>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Brand__3214EC070548E4F0");
+            entity.HasKey(e => e.Id).HasName("PK__Brand__3214EC0715A39F1C");
 
             entity.ToTable("Brand");
 
@@ -132,7 +137,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Category>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Category__3214EC07C87413D0");
+            entity.HasKey(e => e.Id).HasName("PK__Category__3214EC070060C998");
 
             entity.ToTable("Category");
 
@@ -141,7 +146,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Contract>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F97471736");
+            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F3273D0EF");
 
             entity.ToTable("contract");
 
@@ -219,7 +224,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<ContractPayment>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F5AAD4D53");
+            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F1177077A");
 
             entity.ToTable("contract_payment");
 
@@ -250,11 +255,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<ContractStatus>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F7B38F2D2");
+            entity.HasKey(e => e.Id).HasName("PK__contract__3213E83F2E44F05A");
 
             entity.ToTable("contract_status");
 
-            entity.HasIndex(e => e.Code, "UQ__contract__357D4CF9D945CE13").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__contract__357D4CF9B3E727F5").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Code)
@@ -274,7 +279,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Customer>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Customer__3214EC07386889BA");
+            entity.HasKey(e => e.Id).HasName("PK__Customer__3214EC07AB8D1B5C");
 
             entity.ToTable("Customer");
 
@@ -291,11 +296,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<CustumerStatus>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__custumer__3213E83FD95E5C3D");
+            entity.HasKey(e => e.Id).HasName("PK__custumer__3213E83FAED7448D");
 
             entity.ToTable("custumer_status");
 
-            entity.HasIndex(e => e.Code, "UQ__custumer__357D4CF99F83EB9D").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__custumer__357D4CF96EB7604E").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Code)
@@ -314,13 +319,9 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<DebtInstallment>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__debt_ins__3213E83FCED5D0BA");
+            entity.HasKey(e => e.Id).HasName("PK__debt_ins__3213E83FDDC9E087");
 
-            entity.ToTable("debt_installment", tb =>
-                {
-                    tb.HasTrigger("trg_installment_delete");
-                    tb.HasTrigger("trg_installment_paid");
-                });
+            entity.ToTable("debt_installment");
 
             entity.HasIndex(e => e.ContractId, "idx_installment_contract");
 
@@ -366,11 +367,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<DebtInstallmentStatus>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__debt_ins__3213E83F171DABD8");
+            entity.HasKey(e => e.Id).HasName("PK__debt_ins__3213E83FFF0E9F31");
 
             entity.ToTable("debt_installment_status");
 
-            entity.HasIndex(e => e.Code, "UQ__debt_ins__357D4CF9E4E8B8AD").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__debt_ins__357D4CF95813FA3F").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Code)
@@ -392,7 +393,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Device>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Device__3214EC07B9D1403B");
+            entity.HasKey(e => e.Id).HasName("PK__Device__3214EC07FADEBF0E");
 
             entity.ToTable("Device");
 
@@ -403,20 +404,20 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Brand).WithMany(p => p.Devices)
                 .HasForeignKey(d => d.BrandId)
-                .HasConstraintName("FK__Device__BrandId__47DBAE45");
+                .HasConstraintName("FK__Device__BrandId__29221CFB");
 
             entity.HasOne(d => d.Customer).WithMany(p => p.Devices)
                 .HasForeignKey(d => d.CustomerId)
-                .HasConstraintName("FK__Device__Customer__46E78A0C");
+                .HasConstraintName("FK__Device__Customer__2A164134");
         });
 
         modelBuilder.Entity<Frequency>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__frequenc__3213E83F5B98DBE4");
+            entity.HasKey(e => e.Id).HasName("PK__frequenc__3213E83FFC0E6748");
 
             entity.ToTable("frequency");
 
-            entity.HasIndex(e => e.Code, "UQ__frequenc__357D4CF94BCA73B5").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__frequenc__357D4CF9384D1094").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Code)
@@ -433,7 +434,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<InstallmentPayment>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__installm__3213E83F8077D87B");
+            entity.HasKey(e => e.Id).HasName("PK__installm__3213E83F12004869");
 
             entity.ToTable("installment_payments");
 
@@ -462,7 +463,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<InventoryMovement>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Inventor__3214EC0704C9144E");
+            entity.HasKey(e => e.Id).HasName("PK__Inventor__3214EC073570C6B5");
 
             entity.ToTable("InventoryMovement");
 
@@ -472,16 +473,16 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Product).WithMany(p => p.InventoryMovements)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("FK__Inventory__Produ__571DF1D5");
+                .HasConstraintName("FK__Inventory__Produ__2BFE89A6");
 
             entity.HasOne(d => d.User).WithMany(p => p.InventoryMovements)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__Inventory__UserI__5812160E");
+                .HasConstraintName("FK__Inventory__UserI__2CF2ADDF");
         });
 
         modelBuilder.Entity<Notification>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Notifica__3214EC07E33A2015");
+            entity.HasKey(e => e.Id).HasName("PK__Notifica__3214EC079518838B");
 
             entity.ToTable("Notification");
 
@@ -497,7 +498,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<OrderStatus>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__OrderSta__3214EC07C038CE36");
+            entity.HasKey(e => e.Id).HasName("PK__OrderSta__3214EC07127BC918");
 
             entity.ToTable("OrderStatus");
 
@@ -507,7 +508,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Payment>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Payment__3214EC07E0777428");
+            entity.HasKey(e => e.Id).HasName("PK__Payment__3214EC07AAC49DDA");
 
             entity.ToTable("Payment");
 
@@ -517,20 +518,20 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.PaymentMethod).WithMany(p => p.Payments)
                 .HasForeignKey(d => d.PaymentMethodId)
-                .HasConstraintName("FK__Payment__Payment__7B5B524B");
+                .HasConstraintName("FK__Payment__Payment__2DE6D218");
 
             entity.HasOne(d => d.SalesInvoice).WithMany(p => p.Payments)
                 .HasForeignKey(d => d.SalesInvoiceId)
-                .HasConstraintName("FK__Payment__SalesIn__7A672E12");
+                .HasConstraintName("FK__Payment__SalesIn__2EDAF651");
 
             entity.HasOne(d => d.User).WithMany(p => p.Payments)
                 .HasForeignKey(d => d.UserId)
-                .HasConstraintName("FK__Payment__UserId__7C4F7684");
+                .HasConstraintName("FK__Payment__UserId__2FCF1A8A");
         });
 
         modelBuilder.Entity<PaymentMethod>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__PaymentM__3214EC078AA458DA");
+            entity.HasKey(e => e.Id).HasName("PK__PaymentM__3214EC071B617DE4");
 
             entity.ToTable("PaymentMethod");
 
@@ -539,11 +540,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Permission>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Permissi__3214EC077B760297");
+            entity.HasKey(e => e.Id).HasName("PK__Permissi__3214EC07E8151B1C");
 
             entity.ToTable("Permission");
 
-            entity.HasIndex(e => e.Code, "UQ__Permissi__A25C5AA7579E95E3").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__Permissi__A25C5AA7F8755F3C").IsUnique();
 
             entity.Property(e => e.Code)
                 .HasMaxLength(50)
@@ -558,11 +559,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<PhoneStatus>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__phone_st__3213E83F5AB361F2");
+            entity.HasKey(e => e.Id).HasName("PK__phone_st__3213E83F1BE83A8A");
 
             entity.ToTable("phone_status");
 
-            entity.HasIndex(e => e.Code, "UQ__phone_st__357D4CF9556EBA75").IsUnique();
+            entity.HasIndex(e => e.Code, "UQ__phone_st__357D4CF9620D8DE1").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Code)
@@ -578,7 +579,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Product>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Product__3214EC075309AE28");
+            entity.HasKey(e => e.Id).HasName("PK__Product__3214EC078CBC41B3");
 
             entity.ToTable("Product");
 
@@ -595,16 +596,16 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Brand).WithMany(p => p.Products)
                 .HasForeignKey(d => d.BrandId)
-                .HasConstraintName("FK__Product__BrandId__534D60F1");
+                .HasConstraintName("FK__Product__BrandId__30C33EC3");
 
             entity.HasOne(d => d.Category).WithMany(p => p.Products)
                 .HasForeignKey(d => d.CategoryId)
-                .HasConstraintName("FK__Product__Categor__5441852A");
+                .HasConstraintName("FK__Product__Categor__31B762FC");
         });
 
         modelBuilder.Entity<ProductUnit>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__ProductU__3214EC077FD3C21D");
+            entity.HasKey(e => e.Id).HasName("PK__ProductU__3214EC070E1600FD");
 
             entity.ToTable("ProductUnit");
 
@@ -636,20 +637,20 @@ public partial class SevicellDbContext : DbContext
             entity.HasOne(d => d.Product).WithMany(p => p.ProductUnits)
                 .HasForeignKey(d => d.ProductId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__ProductUn__Produ__2CF2ADDF");
+                .HasConstraintName("FK__ProductUn__Produ__32AB8735");
 
             entity.HasOne(d => d.PurchaseDetail).WithMany(p => p.ProductUnits)
                 .HasForeignKey(d => d.PurchaseDetailId)
-                .HasConstraintName("FK__ProductUn__Purch__2DE6D218");
+                .HasConstraintName("FK__ProductUn__Purch__339FAB6E");
 
             entity.HasOne(d => d.SalesDetail).WithMany(p => p.ProductUnits)
                 .HasForeignKey(d => d.SalesDetailId)
-                .HasConstraintName("FK__ProductUn__Sales__2EDAF651");
+                .HasConstraintName("FK__ProductUn__Sales__3493CFA7");
         });
 
         modelBuilder.Entity<PurchaseDetail>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Purchase__3214EC07D3603F87");
+            entity.HasKey(e => e.Id).HasName("PK__Purchase__3214EC078C53B2CF");
 
             entity.ToTable("PurchaseDetail");
 
@@ -659,16 +660,16 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Product).WithMany(p => p.PurchaseDetails)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("FK__PurchaseD__Produ__60A75C0F");
+                .HasConstraintName("FK__PurchaseD__Produ__3587F3E0");
 
             entity.HasOne(d => d.PurchaseInvoice).WithMany(p => p.PurchaseDetails)
                 .HasForeignKey(d => d.PurchaseInvoiceId)
-                .HasConstraintName("FK__PurchaseD__Purch__5FB337D6");
+                .HasConstraintName("FK__PurchaseD__Purch__367C1819");
         });
 
         modelBuilder.Entity<PurchaseInvoice>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Purchase__3214EC079B3B6A61");
+            entity.HasKey(e => e.Id).HasName("PK__Purchase__3214EC07D58216E3");
 
             entity.ToTable("PurchaseInvoice");
 
@@ -681,12 +682,12 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Supplier).WithMany(p => p.PurchaseInvoices)
                 .HasForeignKey(d => d.SupplierId)
-                .HasConstraintName("FK__PurchaseI__Suppl__5CD6CB2B");
+                .HasConstraintName("FK__PurchaseI__Suppl__37703C52");
         });
 
         modelBuilder.Entity<RepairDetail>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__RepairDe__3214EC07F41E43E3");
+            entity.HasKey(e => e.Id).HasName("PK__RepairDe__3214EC0766DD6512");
 
             entity.ToTable("RepairDetail");
 
@@ -696,16 +697,48 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.RepairOrder).WithMany(p => p.RepairDetails)
                 .HasForeignKey(d => d.RepairOrderId)
-                .HasConstraintName("FK__RepairDet__Repai__68487DD7");
+                .HasConstraintName("FK__RepairDet__Repai__3864608B");
 
             entity.HasOne(d => d.Service).WithMany(p => p.RepairDetails)
                 .HasForeignKey(d => d.ServiceId)
-                .HasConstraintName("FK__RepairDet__Servi__693CA210");
+                .HasConstraintName("FK__RepairDet__Servi__395884C4");
+        });
+
+        modelBuilder.Entity<RepairDraft>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__RepairDr__3214EC070B729F07");
+
+            entity.ToTable("RepairDraft");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
+            entity.Property(e => e.CustomerName)
+                .HasMaxLength(150)
+                .IsUnicode(false)
+                .HasDefaultValue("");
+            entity.Property(e => e.DeviceName)
+                .HasMaxLength(150)
+                .IsUnicode(false)
+                .HasDefaultValue("");
+            entity.Property(e => e.Imei)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("");
+            entity.Property(e => e.Phone)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("");
+            entity.Property(e => e.Problem)
+                .IsUnicode(false)
+                .HasDefaultValue("");
+            entity.Property(e => e.StatusName)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .HasDefaultValue("");
         });
 
         modelBuilder.Entity<RepairOrder>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__RepairOr__3214EC070EEC8C8A");
+            entity.HasKey(e => e.Id).HasName("PK__RepairOr__3214EC0790DCF82B");
 
             entity.ToTable("RepairOrder");
 
@@ -715,20 +748,20 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Device).WithMany(p => p.RepairOrders)
                 .HasForeignKey(d => d.DeviceId)
-                .HasConstraintName("FK__RepairOrd__Devic__6383C8BA");
+                .HasConstraintName("FK__RepairOrd__Devic__3A4CA8FD");
 
             entity.HasOne(d => d.Status).WithMany(p => p.RepairOrders)
                 .HasForeignKey(d => d.StatusId)
-                .HasConstraintName("FK__RepairOrd__Statu__656C112C");
+                .HasConstraintName("FK__RepairOrd__Statu__3B40CD36");
 
             entity.HasOne(d => d.Technician).WithMany(p => p.RepairOrders)
                 .HasForeignKey(d => d.TechnicianId)
-                .HasConstraintName("FK__RepairOrd__Techn__6477ECF3");
+                .HasConstraintName("FK__RepairOrd__Techn__3C34F16F");
         });
 
         modelBuilder.Entity<RepairPhoto>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__RepairPh__3214EC07DC69806C");
+            entity.HasKey(e => e.Id).HasName("PK__RepairPh__3214EC0705CC14F2");
 
             entity.ToTable("RepairPhoto");
 
@@ -738,12 +771,12 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.RepairOrder).WithMany(p => p.RepairPhotos)
                 .HasForeignKey(d => d.RepairOrderId)
-                .HasConstraintName("FK__RepairPho__Repai__6D0D32F4");
+                .HasConstraintName("FK__RepairPho__Repai__3D2915A8");
         });
 
         modelBuilder.Entity<Role>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Role__3214EC074574EB3B");
+            entity.HasKey(e => e.Id).HasName("PK__Role__3214EC071EE0601F");
 
             entity.ToTable("Role");
 
@@ -753,7 +786,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<RolePermission>(entity =>
         {
-            entity.HasKey(e => new { e.RoleId, e.PermissionId }).HasName("PK__RolePerm__6400A1A8941518DA");
+            entity.HasKey(e => new { e.RoleId, e.PermissionId }).HasName("PK__RolePerm__6400A1A86DB4DDC1");
 
             entity.ToTable("RolePermission");
 
@@ -764,17 +797,17 @@ public partial class SevicellDbContext : DbContext
             entity.HasOne(d => d.Permission).WithMany(p => p.RolePermissions)
                 .HasForeignKey(d => d.PermissionId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__RolePermi__Permi__3C69FB99");
+                .HasConstraintName("FK__RolePermi__Permi__3E1D39E1");
 
             entity.HasOne(d => d.Role).WithMany(p => p.RolePermissions)
                 .HasForeignKey(d => d.RoleId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__RolePermi__RoleI__3B75D760");
+                .HasConstraintName("FK__RolePermi__RoleI__3F115E1A");
         });
 
         modelBuilder.Entity<SalesDetail>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__SalesDet__3214EC079B168FA2");
+            entity.HasKey(e => e.Id).HasName("PK__SalesDet__3214EC07BC4058AA");
 
             entity.ToTable("SalesDetail");
 
@@ -784,16 +817,16 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Product).WithMany(p => p.SalesDetails)
                 .HasForeignKey(d => d.ProductId)
-                .HasConstraintName("FK__SalesDeta__Produ__778AC167");
+                .HasConstraintName("FK__SalesDeta__Produ__40058253");
 
             entity.HasOne(d => d.SalesInvoice).WithMany(p => p.SalesDetails)
                 .HasForeignKey(d => d.SalesInvoiceId)
-                .HasConstraintName("FK__SalesDeta__Sales__76969D2E");
+                .HasConstraintName("FK__SalesDeta__Sales__40F9A68C");
         });
 
         modelBuilder.Entity<SalesInvoice>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__SalesInv__3214EC07D645EBBC");
+            entity.HasKey(e => e.Id).HasName("PK__SalesInv__3214EC07B9F8B8A4");
 
             entity.ToTable("SalesInvoice");
 
@@ -806,24 +839,24 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Customer).WithMany(p => p.SalesInvoices)
                 .HasForeignKey(d => d.CustomerId)
-                .HasConstraintName("FK__SalesInvo__Custo__71D1E811");
+                .HasConstraintName("FK__SalesInvo__Custo__41EDCAC5");
 
             entity.HasOne(d => d.PaymentMethod).WithMany(p => p.SalesInvoices)
                 .HasForeignKey(d => d.PaymentMethodId)
-                .HasConstraintName("FK__SalesInvo__Payme__72C60C4A");
+                .HasConstraintName("FK__SalesInvo__Payme__42E1EEFE");
 
             entity.HasOne(d => d.RepairOrder).WithMany(p => p.SalesInvoices)
                 .HasForeignKey(d => d.RepairOrderId)
-                .HasConstraintName("FK__SalesInvo__Repai__73BA3083");
+                .HasConstraintName("FK__SalesInvo__Repai__43D61337");
         });
 
         modelBuilder.Entity<Seller>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__seller__3213E83FB575EE71");
+            entity.HasKey(e => e.Id).HasName("PK__seller__3213E83F0CABE076");
 
             entity.ToTable("seller");
 
-            entity.HasIndex(e => e.Dni, "UQ__seller__D87608A7EF42684A").IsUnique();
+            entity.HasIndex(e => e.Dni, "UQ__seller__D87608A77541B752").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Address)
@@ -854,7 +887,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Service>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Service__3214EC07DFABDECA");
+            entity.HasKey(e => e.Id).HasName("PK__Service__3214EC07D39B625D");
 
             entity.ToTable("Service");
 
@@ -865,7 +898,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Supplier>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Supplier__3214EC070C112608");
+            entity.HasKey(e => e.Id).HasName("PK__Supplier__3214EC0730A7C6F9");
 
             entity.ToTable("Supplier");
 
@@ -878,7 +911,7 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<Technician>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__Technici__3214EC07DE9C5048");
+            entity.HasKey(e => e.Id).HasName("PK__Technici__3214EC07FDD111DF");
 
             entity.ToTable("Technician");
 
@@ -887,11 +920,11 @@ public partial class SevicellDbContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(e => e.Id).HasName("PK__User__3214EC07B456F07D");
+            entity.HasKey(e => e.Id).HasName("PK__User__3214EC07F6B90C48");
 
             entity.ToTable("User");
 
-            entity.HasIndex(e => e.Username, "UQ__User__536C85E4F5769905").IsUnique();
+            entity.HasIndex(e => e.Username, "UQ__User__536C85E472FC1567").IsUnique();
 
             entity.Property(e => e.CreatedAt).HasColumnType("datetime");
             entity.Property(e => e.LastName).HasMaxLength(100);
@@ -902,7 +935,7 @@ public partial class SevicellDbContext : DbContext
 
             entity.HasOne(d => d.Role).WithMany(p => p.Users)
                 .HasForeignKey(d => d.RoleId)
-                .HasConstraintName("FK__User__RoleId__403A8C7D");
+                .HasConstraintName("FK__User__RoleId__44CA3770");
         });
 
         OnModelCreatingPartial(modelBuilder);

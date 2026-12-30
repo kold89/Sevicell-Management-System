@@ -30,14 +30,6 @@
                 </StackPanel>
             </Button>
 
-            <Button x:Name="AssingRepair" Style="{StaticResource CardButtonStyle}">
-                <StackPanel>
-                    <fa5:SvgAwesome Icon="Solid_UserCog" Height="50" Foreground="#FF9800" Margin="0,0,0,15"/>
-                    <TextBlock Text="Gestionar Ténicos" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Administre y visualice la carga de trabajo." Foreground="Gray" HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Button>
-
         </UniformGrid>
 
     </Grid>
