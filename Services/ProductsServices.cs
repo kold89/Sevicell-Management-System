@@ -64,7 +64,9 @@ namespace WpfApp1.Services
             {
                 using (var db = new SevicellDbContext())
                 {
-                    var products = await db.Products.Select( x => new ProductsDto
+                    var products = await db.Products.AsNoTracking()
+                        .Where(x => x.IsSerialized == false)
+                        .Select( x => new ProductsDto
                     {
                         id = x.Id,
                         code = x.Code,

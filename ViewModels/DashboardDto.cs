@@ -11,7 +11,9 @@ namespace WpfApp1.ViewModels
         // Contratos (paso 3)
         public int ContratosActivos { get; set; }
         public int CuotasVencidas { get; set; }
+        public int reparacionesActivas { get; set; }
         // Stock (paso 6)
+        public decimal? salesAmount { get; set; }
         public int StockCritico { get; set; }
     }
 }

@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:WpfApp1.Views"
         xmlns:fa5="http://schemas.fontawesome.com/icons/"
+      xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
       mc:Ignorable="d" 
       Background="#F5F7FA"
       d:DesignHeight="450" d:DesignWidth="800"
@@ -215,8 +216,10 @@
                                   Width="12" Height="12"
                                   VerticalAlignment="Center"
                                   Margin="0,0,4,0"/>
-                            <TextBlock Text="-" 
-                                       Style="{StaticResource TrendUp}"/>
+                            <TextBlock 
+                                   x:Name="lbOverdueSales"
+                                   Text="-" 
+                                   Style="{StaticResource TrendUp}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -254,7 +257,7 @@
                                    Style="{StaticResource KpiValue}"/>
 
                         <TextBlock Grid.Row="2" 
-                                   Text="-"
+                                   x:Name="lbOverdueRepair"
                                    FontSize="12" 
                                    Foreground="#BA7517" 
                                    FontWeight="Light"/>

@@ -17,17 +17,11 @@ public partial class RepairListPage : Page
     private sealed record StatusOption(int Id, string Name);
 
     private readonly List<RepairDraft> _allRepairs = new();
-    private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _isChangingStatus;
 
     public RepairListPage()
     {
         InitializeComponent();
-        _toastTimer.Tick += (_, _) =>
-        {
-            _toastTimer.Stop();
-            toast.Visibility = Visibility.Collapsed;
-        };
         Loaded += async (_, _) => await LoadRepairsAsync();
     }
 
@@ -185,7 +179,7 @@ public partial class RepairListPage : Page
             if (rows == 0)
                 ToastService.ShowError("La reparación ya cambió de estado o no existe.");
             else
-                ShowSuccess($"Folio {repair.Id} marcado como {lower}");
+                ToastService.ShowSuccess($"Folio {repair.Id} marcado como {lower}");
         }
         catch (Exception exception)
         {
@@ -195,13 +189,5 @@ public partial class RepairListPage : Page
         {
             _isChangingStatus = false;
         }
-    }
-
-    private void ShowSuccess(string message)
-    {
-        txtToast.Text = message;
-        toast.Visibility = Visibility.Visible;
-        _toastTimer.Stop();
-        _toastTimer.Start();
     }
 }

@@ -111,7 +111,31 @@ namespace WpfApp1.Views
             }
 
             // Paso 4: ventas
+            LblSalesToday.Text = datos.salesAmount.HasValue ? datos.salesAmount.Value.ToString("C", Cultura) : "";
+            if (datos.salesAmount > 0)
+            {
+                lbOverdueSales.Text = "en ventas realizadas.";
+                lbOverdueSales.Foreground =  BrushOk;
+            }
+            else
+            {
+                lbOverdueSales.Text = "Sin ventas realizadas.";
+                lbOverdueSales.Foreground = BrushAlerta;
+            }
             // Paso 5: reparaciones
+            LblActiveRepairs.Text = datos.reparacionesActivas.ToString("N0", Cultura);
+            if (datos.reparacionesActivas > 0)
+            {
+                lbOverdueRepair.Text = datos.reparacionesActivas == 1
+                    ? "1 reparación por realizar."
+                    : $"{datos.reparacionesActivas:N0} Reparaciones por realizar.";
+                lbOverdueRepair.Foreground = BrushAlerta;
+            }
+            else
+            {
+                lbOverdueRepair.Text = "Sin reparaciones pendientes.";
+                lbOverdueRepair.Foreground = BrushOk;
+            }
             // Paso 6: stock
             // Paso 6: stock
             bool hayCritico = datos.StockCritico > 0;

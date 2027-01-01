@@ -31,7 +31,7 @@ namespace WpfApp1.Views.Inventory
             public string ProductNameVisual { get; set; }
             public int Quantity { get; set; }
             public decimal PurchasePrice { get; set; }
-            public decimal TotalItem => Quantity * PurchasePrice; // calculado, no se guarda aparte
+            public decimal TotalItem => Quantity * PurchasePrice;
         }
 
         private readonly ProductsServices _productServices = new ProductsServices();
@@ -39,7 +39,7 @@ namespace WpfApp1.Views.Inventory
         private readonly PurchaseInvoiceServices _purchaseInvoiceServices = new();
         private bool _guardando = false;
 
-        private List<ProductsDto> _productos = new (); // tu catálogo completo
+        private List<ProductsDto> _productos = new (); 
         private ProductsDto? _productoSeleccionado;
         private decimal invoiceTotal;
         private DateTime _fechaRegistro = DateTime.Today;

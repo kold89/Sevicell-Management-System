@@ -14,8 +14,9 @@ namespace WpfApp1.Services
                 using var db = new SevicellDbContext();
                 var dto = new DashboardDto();
 
-                await CargarContratosAsync(db, dto);   // Paso 3
-                // Paso 4: ventas
+                await CargarContratosAsync(db, dto);
+                await RepairsAsync(db, dto);
+                await SalesAmountAsync(db, dto);
                 // Paso 5: reparaciones
                 // Paso 6: stock
                 await CargarStockAsync(db, dto);        // Paso 6
@@ -65,6 +66,23 @@ namespace WpfApp1.Services
                 .Where(p => p.Status == true)
                 .Where(p => p.MinimumStock > 0 && (p.Stock ?? 0) <= p.MinimumStock)
                 .CountAsync();
+        }
+
+        private static async Task RepairsAsync(SevicellDbContext db, DashboardDto dto)
+        {
+            dto.reparacionesActivas = await db.RepairDrafts
+                .Where(x => x.StatusId == 1)
+                .CountAsync();
+        }
+
+        private static async Task SalesAmountAsync(SevicellDbContext db, DashboardDto dto)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+
+            dto.salesAmount = await db.SalesInvoices
+                .Where(x => x.CreatedAt >= today.ToDateTime(TimeOnly.MinValue) &&
+                            x.CreatedAt < today.AddDays(1).ToDateTime(TimeOnly.MinValue))
+                .SumAsync(x => x.TotalAmount);
         }
     }
 }
